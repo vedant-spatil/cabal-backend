@@ -36,7 +36,11 @@ app = FastAPI(
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:3000"],
+    allow_origins=[
+        "http://localhost:3000",        # local dev (npm run dev)
+        "http://cabal-frontend:3000",   # docker-compose internal
+        "http://127.0.0.1:3000",        # alternative localhost
+    ],
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
