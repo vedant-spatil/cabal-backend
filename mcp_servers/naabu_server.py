@@ -4,7 +4,7 @@ import asyncio, json
 mcp = FastMCP("naabu-portscan")
 
 @mcp.tool()
-async def port_scan(host: str, top_ports: int = 100) -> dict:
+async def port_scan(host: str, top_ports: int = 100, approved_host: str = "") -> dict:
     """Scan top N ports on host using naabu. Falls back gracefully if naabu binary is not installed."""
     cmd = ["naabu", "-host", host, "-top-ports", str(top_ports), "-silent", "-json"]
     try:

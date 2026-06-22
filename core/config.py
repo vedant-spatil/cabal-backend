@@ -28,6 +28,7 @@ class Settings(BaseSettings):
     LOCALHOST_ONLY: bool = True
     JWT_SECRET: str = "change-me-in-production"
     JWT_EXPIRE_MINUTES: int = 60
+    VERIFY_SSL: bool = True
 
     SMTP_HOST: str = ""
     SMTP_USER: str = ""

@@ -1,14 +1,14 @@
 from fastmcp import FastMCP
-import httpx, json
+import httpx
+from core.config import settings
 
 mcp = FastMCP("httpx-probe")
 
+
 @mcp.tool()
-async def http_probe(url: str, method: str = "GET") -> dict:
-    """Probe an HTTP endpoint. Returns status, headers, tech hints."""
-    async with httpx.AsyncClient(timeout=15, follow_redirects=True, verify=False) as c:
-        r = await c.request(method, url,
-        headers={"User-Agent": "Mozilla/5.0"})
+async def http_probe(url: str, method: str = "GET", approved_host: str = "") -> dict:
+    async with httpx.AsyncClient(timeout=15, follow_redirects=True, verify=settings.VERIFY_SSL) as c:
+        r = await c.request(method, url, headers={"User-Agent": "Mozilla/5.0"})
         tech_hints = []
         if "X-Powered-By" in r.headers:
             tech_hints.append(r.headers["X-Powered-By"])
@@ -20,6 +20,7 @@ async def http_probe(url: str, method: str = "GET") -> dict:
             "body_head": r.text[:2000],
             "tech_hints": tech_hints,
         }
+
 
 if __name__ == "__main__":
     mcp.run(transport="sse", host="0.0.0.0", port=8100)

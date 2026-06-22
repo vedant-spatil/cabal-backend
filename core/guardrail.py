@@ -39,5 +39,8 @@ class Guardrail:
                 f"Approved domain: {approved}"
             )
 
+    def get_scope(self, scan_id: str) -> str | None:
+        return self._scopes.get(scan_id)
+
 
 guardrail = Guardrail()

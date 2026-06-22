@@ -42,6 +42,12 @@ class Neo4jClient:
     async def close(self):
         await self.driver.close()
 
+    async def init_db(self):
+        async with self.driver.session() as s:
+            await s.run("CREATE CONSTRAINT target_scan_id_unique IF NOT EXISTS FOR (t:Target) REQUIRE t.scan_id IS UNIQUE")
+            await s.run("CREATE INDEX target_scan_id_index IF NOT EXISTS FOR (t:Target) ON (t.scan_id)")
+            await s.run("CREATE INDEX finding_created_at_index IF NOT EXISTS FOR (f:Finding) ON (f.created_at)")
+
     async def create_target(self, url: str, scan_id: str) -> None:
         logger.debug("create_target: url=%s, scan_id=%s", url, scan_id)
         async with self.driver.session() as s:
@@ -197,6 +203,10 @@ class Neo4jClient:
                 })
             logger.debug("get_findings: returning %d findings for scan_id=%s", len(findings), scan_id)
             return findings
+
+    async def delete_scan(self, scan_id: str) -> None:
+        async with self.driver.session() as s:
+            await s.run("MATCH (t:Target {scan_id: $sid}) DETACH DELETE t", sid=scan_id)
 
 
 neo4j_client = Neo4jClient()
